@@ -100,16 +100,16 @@ away, so it cannot express a multi-step career move. Two examples:
 How common this is on the real data (output of `python -m scripts.tune_threshold`; 80 random
 source occupations × 909 targets):
 
-| Skills | Threshold | Edges | Avg degree | Components | Largest | Isolated | Adjacent % | Multi-step % | Unreachable % | Max hops |
-|---|---|---|---|---|---|---|---|---|---|---|
-| all 35 | 0.5 | 178,109 | 391.4 | 14 | 896 | 12 | 40.9 | 53.9 | 5.2 | 6 |
-| all 35 | 0.6 | 120,403 | 264.6 | 31 | 876 | 27 | 27.9 | 64.7 | 7.4 | 8 |
-| **all 35** | **0.7** | **69,275** | **152.3** | **58** | **846** | **51** | **16.7** | **68.1** | **15.2** | **10** |
-| all 35 | 0.8 | 30,417 | 66.9 | 137 | 731 | 123 | 7.5 | 56.7 | 35.7 | 15 |
-| transferable 25 | 0.5 | 117,574 | 258.4 | 28 | 883 | 27 | 28.1 | 64.0 | 7.8 | 5 |
-| transferable 25 | 0.6 | 72,936 | 160.3 | 36 | 849 | 27 | 18.2 | 68.1 | 13.7 | 7 |
-| transferable 25 | 0.7 | 40,079 | 88.1 | 68 | 782 | 47 | 10.0 | 66.3 | 23.7 | 11 |
-| transferable 25 | 0.8 | 19,529 | 42.9 | 126 | 685 | 86 | 5.0 | 53.4 | 41.6 | 18 |
+| Skills          | Threshold | Edges      | Avg degree | Components | Largest | Isolated | Adjacent % | Multi-step % | Unreachable % | Max hops |
+| --------------- | --------- | ---------- | ---------- | ---------- | ------- | -------- | ---------- | ------------ | ------------- | -------- |
+| all 35          | 0.5       | 178,109    | 391.4      | 14         | 896     | 12       | 40.9       | 53.9         | 5.2           | 6        |
+| all 35          | 0.6       | 120,403    | 264.6      | 31         | 876     | 27       | 27.9       | 64.7         | 7.4           | 8        |
+| **all 35**      | **0.7**   | **69,275** | **152.3**  | **58**     | **846** | **51**   | **16.7**   | **68.1**     | **15.2**      | **10**   |
+| all 35          | 0.8       | 30,417     | 66.9       | 137        | 731     | 123      | 7.5        | 56.7         | 35.7          | 15       |
+| transferable 25 | 0.5       | 117,574    | 258.4      | 28         | 883     | 27       | 28.1       | 64.0         | 7.8           | 5        |
+| transferable 25 | 0.6       | 72,936     | 160.3      | 36         | 849     | 27       | 18.2       | 68.1         | 13.7          | 7        |
+| transferable 25 | 0.7       | 40,079     | 88.1       | 68         | 782     | 47       | 10.0       | 66.3         | 23.7          | 11       |
+| transferable 25 | 0.8       | 19,529     | 42.9       | 126        | 685     | 86       | 5.0        | 53.4         | 41.6          | 18       |
 
 With the defaults (all 35 skills, threshold 0.7):
 - Only **16.7 %** of occupation pairs are one move apart.
@@ -138,25 +138,25 @@ The dictionary *can* find a path if it rediscovers neighbours on the fly
 which costs O(n² · k) per query. The graph pays O(n² · k) once at build time. After that, each
 query is O(V + E).
 
-| Operation | Graph (chosen) | Dictionary of sets (alternative) |
-|---|---|---|
-| Build | O(n² · k): every pair compared once | O(n · k) |
-| Direct neighbours / similar careers | O(d log d), d = degree | O(n · k + n log n) (`top_k_similar`) |
-| Fewest-move path | O(V + E) BFS | O(n² · k) (`path_by_scanning`) |
-| Smallest-gap path | O((V + E) log V) Dijkstra | not offered |
-| Memory | O(V + E) (≈ 69 k edges at the defaults) | O(n · k) |
+| Operation                           | Graph (chosen)                          | Dictionary of sets (alternative)     |
+| ----------------------------------- | --------------------------------------- | ------------------------------------ |
+| Build                               | O(n² · k): every pair compared once     | O(n · k)                             |
+| Direct neighbours / similar careers | O(d log d), d = degree                  | O(n · k + n log n) (`top_k_similar`) |
+| Fewest-move path                    | O(V + E) BFS                            | O(n² · k) (`path_by_scanning`)       |
+| Smallest-gap path                   | O((V + E) log V) Dijkstra               | not offered                          |
+| Memory                              | O(V + E) (≈ 69 k edges at the defaults) | O(n · k)                             |
 
 Here n = V = 910 occupations, k ≤ 35 skills, E = number of edges.
 
 Measured with `python -m scripts.benchmark` on random subsets of occupations, default settings,
 on a Windows 11 laptop with Python 3.13. Absolute times vary by machine; the ratios are the point:
 
-| n | Graph build (ms) | Edges | BFS on graph (ms/query) | Baseline path scan (ms/query) | Baseline top-10 (ms/query) |
-|---|---|---|---|---|---|
-| 100 | 5 | 852 | 0.02 | 0.9 | 0.10 |
-| 250 | 30 | 5,461 | 0.10 | 6.9 | 0.25 |
-| 500 | 118 | 22,921 | 0.37 | 14.7 | 0.52 |
-| 910 | 368 | 69,275 | 1.31 | 41.2 | 0.96 |
+| n   | Graph build (ms) | Edges  | BFS on graph (ms/query) | Baseline path scan (ms/query) | Baseline top-10 (ms/query) |
+| --- | ---------------- | ------ | ----------------------- | ----------------------------- | -------------------------- |
+| 100 | 5                | 852    | 0.02                    | 0.9                           | 0.10                       |
+| 250 | 30               | 5,461  | 0.10                    | 6.9                           | 0.25                       |
+| 500 | 118              | 22,921 | 0.37                    | 14.7                          | 0.52                       |
+| 910 | 368              | 69,275 | 1.31                    | 41.2                          | 0.96                       |
 
 **Honest reading of the timings.**
 - At the full 910 occupations, a BFS query on the prebuilt graph is about **30× faster** than the
