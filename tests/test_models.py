@@ -110,3 +110,11 @@ def test_top_skills_n_larger_than_ratings(analyst):
 
 def test_importance_of_unrated_skill_is_none(analyst):
     assert analyst.importance("Negotiation") is None
+
+
+# --- field (SOC major group) ----------------------------------------------
+
+def test_field_from_soc_major_group():
+    assert Occupation("15-2051.00", "Data Scientists").field == "Computer and Mathematical"
+    assert Occupation("17-2141.00", "Mechanical Engineers").field == "Architecture and Engineering"
+    assert Occupation("99-0000.00", "Made Up").field == "Unknown"

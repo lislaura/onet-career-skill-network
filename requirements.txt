@@ -1,3 +1,3 @@
-pytest
-streamlit
-pandas
+pytest>=8.0
+streamlit>=1.68
+pandas>=2.0

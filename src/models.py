@@ -24,6 +24,38 @@ DEFAULT_IMPORTANCE_THRESHOLD = 3.0
 
 SKILL_CATEGORIES = ("transferable", "essential")
 
+# SOC 2018 major groups: the first two digits of an O*NET-SOC code name the field.
+SOC_MAJOR_GROUPS = {
+    "11": "Management",
+    "13": "Business and Financial Operations",
+    "15": "Computer and Mathematical",
+    "17": "Architecture and Engineering",
+    "19": "Life, Physical, and Social Science",
+    "21": "Community and Social Service",
+    "23": "Legal",
+    "25": "Educational Instruction and Library",
+    "27": "Arts, Design, Entertainment, Sports, and Media",
+    "29": "Healthcare Practitioners and Technical",
+    "31": "Healthcare Support",
+    "33": "Protective Service",
+    "35": "Food Preparation and Serving Related",
+    "37": "Building and Grounds Cleaning and Maintenance",
+    "39": "Personal Care and Service",
+    "41": "Sales and Related",
+    "43": "Office and Administrative Support",
+    "45": "Farming, Fishing, and Forestry",
+    "47": "Construction and Extraction",
+    "49": "Installation, Maintenance, and Repair",
+    "51": "Production",
+    "53": "Transportation and Material Moving",
+    "55": "Military Specific",
+}
+
+
+def field_of(code: str) -> str:
+    """Name of the SOC major group (field) for an O*NET-SOC code, or ``"Unknown"``."""
+    return SOC_MAJOR_GROUPS.get(code[:2], "Unknown")
+
 
 @dataclass(frozen=True)
 class Skill:
@@ -124,6 +156,11 @@ class Occupation:
             for skill, value in self._ratings.items()
             if value >= threshold and (category is None or skill.category == category)
         )
+
+    @property
+    def field(self) -> str:
+        """The SOC major group this occupation belongs to, e.g. ``"Computer and Mathematical"``."""
+        return field_of(self.code)
 
     def top_skills(self, n: int = 5) -> list[tuple[str, float]]:
         """The ``n`` highest-rated skills as ``(name, importance)``, highest first.
